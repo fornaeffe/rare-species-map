@@ -2,17 +2,31 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
 from rare_species_map.config import DATA_PROCESSED, H3_OCCUPANCY_RESOLUTION
 from rare_species_map.duckdb_utils import get_connection
+from rare_species_map.occupancy_histogram import write_occupancy_histogram
+
+
+DEFAULT_OCCUPANCY_FILENAME = "species_occupancy.parquet"
 
 
 @dataclass(frozen=True, slots=True)
 class SpeciesOccupancyConfig:
     input_path: Path = DATA_PROCESSED / "observations_filtered.parquet"
-    output_path: Path = DATA_PROCESSED / "species_occupancy.parquet"
+    output_path: Path = DATA_PROCESSED / DEFAULT_OCCUPANCY_FILENAME
     h3_resolution: int = H3_OCCUPANCY_RESOLUTION
+
+    @property
+    def histogram_path(self) -> Path:
+        filename = (
+            "species-occupancy-histogram.png"
+            if self.output_path.name == DEFAULT_OCCUPANCY_FILENAME
+            else f"{self.output_path.name}.histogram.png"
+        )
+        return self.output_path.resolve().parent / "diagnostics" / filename
 
 
 class SpeciesOccupancyStats(NamedTuple):
@@ -65,23 +79,31 @@ def build_species_occupancy_query(
 def compute_species_occupancy(config: SpeciesOccupancyConfig) -> None:
     input_path = config.input_path.resolve()
     output_path = config.output_path.resolve()
+    histogram_path = config.histogram_path
 
     if not input_path.exists():
         raise FileNotFoundError(f"Input parquet not found: {input_path}")
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    con = get_connection()
-    try:
-        con.execute(
-            build_species_occupancy_query(
-                input_path=input_path,
-                output_path=output_path,
-                h3_resolution=config.h3_resolution,
+    histogram_path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output_path.parent) as temp_dir:
+        staged_parquet = Path(temp_dir) / output_path.name
+        staged_histogram = Path(temp_dir) / "histogram.png"
+        with get_connection() as con:
+            con.execute(
+                build_species_occupancy_query(
+                    input_path=input_path,
+                    output_path=staged_parquet,
+                    h3_resolution=config.h3_resolution,
+                )
             )
-        )
-    finally:
-        con.close()
+            write_occupancy_histogram(
+                con, staged_parquet, staged_histogram, config.h3_resolution
+            )
+
+        # A failed replacement should leave the histogram missing rather than stale.
+        histogram_path.unlink(missing_ok=True)
+        staged_parquet.replace(output_path)
+        staged_histogram.replace(histogram_path)
 
 
 def get_species_occupancy_stats(output_path: Path) -> SpeciesOccupancyStats:

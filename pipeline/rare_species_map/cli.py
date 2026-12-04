@@ -356,6 +356,7 @@ def main_compute_species_occupancy(argv: list[str] | None = None) -> None:
     compute_species_occupancy(config)
 
     print("Species occupancy generation completed.")
+    print(f"Histogram: {config.histogram_path}")
     stats = get_species_occupancy_stats(output_path)
     print()
     print("=== Species occupancy statistics ===")

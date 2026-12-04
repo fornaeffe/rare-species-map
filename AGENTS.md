@@ -126,8 +126,9 @@ number of distinct H3 resolution 5 cells occupied by each species.
 rarity =
 1 / (occupancy)^0.5
 
-Output:
-data/processed/species_occupancy.parquet
+Outputs:
+- `data/processed/species_occupancy.parquet`
+- `data/processed/diagnostics/species-occupancy-histogram.png`
 
 ---
 

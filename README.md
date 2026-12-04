@@ -174,5 +174,7 @@ Generated PMTiles and summary JSON files (available in Releases) are under CC BY
 
    Run all four steps for each new snapshot. The pipeline rebuilds filtered observations, species occupancy and cell scores in `data/processed/`, then writes the five PMTiles files (`rare_species_cells3.pmtiles` through `rare_species_cells7.pmtiles`) and `cell_scores_summary.json` to `web/static/tiles/`.
 
+   Step 2 also refreshes `data/processed/diagnostics/species-occupancy-histogram.png`, including when run on its own. The plot counts species in bins that double in width and shows occupancies 1 through 20 individually. A custom occupancy filename gets its own `<filename>.histogram.png` in the `diagnostics/` directory next to the Parquet.
+
 4. After the run succeeds, check that all six map files were regenerated. From `web/`, run `npm ci` if dependencies are needed, then `npm run dev` and preview the map with **Local Assets**.
 5. To update the public map, publish those six files together in a GitHub Release marked **Latest**. The production proxy serves that release. Update the GBIF citation above and deploy the frontend with both map attribution links pointing to the DOI of the published snapshot. [Frontend attribution](web/src/routes/+page.svelte)

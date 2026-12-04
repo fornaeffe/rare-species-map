@@ -124,7 +124,7 @@ occupancy =
 number of distinct H3 resolution 5 cells occupied by each species.
 
 rarity =
-1 / (occupancy)^0.5
+1 / sqrt(occupancy + k), with `RARITY_OCCUPANCY_OFFSET` in `pipeline/rare_species_map/config.py` setting `k` (currently 9).
 
 Outputs:
 - `data/processed/species_occupancy.parquet`

@@ -5,7 +5,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
-from rare_species_map.config import DATA_PROCESSED, H3_OCCUPANCY_RESOLUTION
+from rare_species_map.config import (
+    DATA_PROCESSED,
+    H3_OCCUPANCY_RESOLUTION,
+    RARITY_OCCUPANCY_OFFSET,
+)
 from rare_species_map.duckdb_utils import get_connection
 from rare_species_map.occupancy_histogram import write_occupancy_histogram
 
@@ -64,7 +68,7 @@ def build_species_occupancy_query(
             species,
             n_observations,
             occupancy,
-            1.0 / sqrt(occupancy::DOUBLE) AS rarity
+            1.0 / sqrt(occupancy::DOUBLE + {RARITY_OCCUPANCY_OFFSET}) AS rarity
         FROM species_occupancy
     )
     TO '{output_path.as_posix()}'

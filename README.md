@@ -38,7 +38,9 @@ number of distinct H3 cells occupied by the species.
 Species rarity is then defined as:
 
 rarity(species) =
-1 / sqrt(occupancy)
+1 / sqrt(occupancy + k)
+
+The pipeline currently uses `k = 9` to reduce the influence of species with very low recorded occupancy while preserving their rarity order.
 
 Therefore:
 - widespread species receive low rarity

@@ -190,6 +190,8 @@
   // Le source rimangono vive per tutta la sessione: MapLibre conserva la tile
   // cache per ogni risoluzione e non riscarica tile già ottenute.
   function handleZoomChange() {
+    if (!isMapReady) return;
+
     const newResolution = getCurrentResolution();
 
     if (newResolution !== currentResolution) {
@@ -262,32 +264,7 @@
       minZoom: 2,
       maxZoom: 12,
       attributionControl: false,
-      style: {
-        version: 8,
-        glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
-        sources: {
-          basemap: {
-            type: "raster",
-            tiles: [
-              "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
-            ],
-            tileSize: 256,
-            attribution:
-              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-          },
-        },
-        layers: [
-          {
-            id: "basemap",
-            type: "raster",
-            source: "basemap",
-            paint: {
-              "raster-saturation": -0.2,
-              "raster-contrast": 0.2,
-            },
-          },
-        ],
-      },
+      style: "https://tiles.openfreemap.org/styles/positron",
     };
 
     map = new maplibregl.Map(options);
@@ -352,6 +329,10 @@
   function addCellLayers(resolution: number) {
     if (!map) return;
 
+    const firstLabelLayer = map.getStyle().layers.find(
+      (layer) => layer.type === "symbol",
+    )?.id;
+
     map.addLayer({
       id: FILL_LAYER_ID,
       type: "fill",
@@ -361,7 +342,7 @@
         "fill-color": metricColorExpression(),
         "fill-opacity": fillOpacityExpression(),
       },
-    } satisfies FillLayerSpecification);
+    } satisfies FillLayerSpecification, firstLabelLayer);
 
     map.addLayer({
       id: LINE_LAYER_ID,
@@ -393,7 +374,7 @@
           0.9,
         ],
       },
-    });
+    }, firstLabelLayer);
 
     map.addLayer({
       id: HOVER_LINE_LAYER_ID,
@@ -406,7 +387,7 @@
         "line-opacity": 0.95,
         "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1, 10, 2.2],
       },
-    });
+    }, firstLabelLayer);
   }
 
   function updateCellLayers() {

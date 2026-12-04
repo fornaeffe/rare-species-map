@@ -153,3 +153,26 @@ Generated PMTiles and summary JSON files (available in Releases) are under CC BY
 # Data source
 
 - GBIF.org (7 May 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.v2j3ye
+
+## Updating the GBIF data
+
+### Request the download
+
+1. Open the [iNaturalist Research-grade Observations download page](https://www.gbif.org/dataset/50c9509d-22c7-4a22-a47d-8c48425ef4a7/download). Under **GBIF annotated occurrence archive**, click **Continue** and sign in to GBIF.
+2. Keep only the dataset filter, with key `50c9509d-22c7-4a22-a47d-8c48425ef4a7`. This matches the May 2026 worldwide download. Leave country, date, and coordinate filters unset. The pipeline filters for usable coordinates, species and observers during preprocessing. [Original GBIF download request](https://api.gbif.org/v1/occurrence/download/0000920-260507073636908)
+3. Select **Simple occurrence data** (`SIMPLE_CSV)) and submit the request. When GBIF finishes preparing it, download the ZIP and record the download DOI and citation. The **Source archive** contains publisher data, and the annotated **Darwin Core Archive** uses a different column layout. [GBIF download formats](https://techdocs.gbif.org/en/data-use/download-formats)
+
+### Prepare the input and rebuild
+
+1. Extract the `.csv` from the ZIP. GBIF Simple CSV is tab-separated UTF-8 text with a header. Allow space for the ZIP, the extracted file, and the pipeline's intermediate and temporary files. In May 2026, the ZIP was about 24 GB and the extracted input about 92 GB.
+2. Before replacing the old input, check that the new header has the same 50 columns in the same order as `CSV_COLUMNS` in [schemas.py](pipeline/rare_species_map/schemas.py). The reader assigns columns by position. If the header differs, resolve the schema mismatch before running the pipeline. Keep the header and tabs intact and place the extracted file at `data/raw/raw.csv`. You can also keep its original filename and pass its path with `--input`.
+3. With [uv](https://docs.astral.sh/uv/) installed, run from the repository root. The command uses the locked dependencies and Python 3.14 or newer. DuckDB installs the community H3 extension on first use if needed.
+
+   ```powershell
+   uv run --project pipeline --locked python pipeline/scripts/run_pipeline.py
+   ```
+
+   Run all four steps for each new snapshot. The pipeline rebuilds filtered observations, species occupancy and cell scores in `data/processed/`, then writes the five PMTiles files (`rare_species_cells3.pmtiles` through `rare_species_cells7.pmtiles`) and `cell_scores_summary.json` to `web/static/tiles/`.
+
+4. After the run succeeds, check that all six map files were regenerated. From `web/`, run `npm ci` if dependencies are needed, then `npm run dev` and preview the map with **Local Assets**.
+5. To update the public map, publish those six files together in a GitHub Release marked **Latest**. The production proxy serves that release. Update the GBIF citation above and deploy the frontend with both map attribution links pointing to the DOI of the published snapshot. [Frontend attribution](web/src/routes/+page.svelte)

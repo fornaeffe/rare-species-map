@@ -414,7 +414,7 @@
     ];
   }
 
-  function metricColorExpression(): ExpressionSpecification {
+  function metricColorExpression(): ExpressionSpecification | string {
     if (metric === "count_observations") {
       const maxCount =
         cellScoresSummary?.count_observations_quantiles[2] ?? 500;
@@ -477,7 +477,13 @@
       ];
     }
 
-    const q3 = cellScoresSummary?.rarity_quantiles[3] ?? 0;
+    const neutralColor = "#f7f7f7";
+    const q3 = cellScoresSummary?.rarity_quantiles?.[3];
+
+    if (q3 === undefined || !Number.isFinite(q3) || q3 <= 0) {
+      return neutralColor;
+    }
+
     return [
       "interpolate",
       ["linear"],
@@ -489,7 +495,7 @@
       -q3 * 0.33,
       "#abd9e9",
       0,
-      "#f7f7f7",
+      neutralColor,
       q3 * 0.33,
       "#fdae61",
       q3 * 0.67,

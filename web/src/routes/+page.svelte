@@ -233,7 +233,7 @@
         url: `pmtiles://${getPmtilesUrl(source, res)}`,
         promoteId: "h3",
         attribution:
-          'Luca Fornasari, from GBIF data (<a href="https://doi.org/10.15468/dl.v2j3ye">https://doi.org/10.15468/dl.v2j3ye</a>)',
+          'Luca Fornasari, from GBIF data (<a href="https://doi.org/10.15468/dl.gjdkk6">https://doi.org/10.15468/dl.gjdkk6</a>)',
       });
     }
 
@@ -290,7 +290,7 @@
           url: `pmtiles://${getPmtilesUrl(dataSource, res)}`,
           promoteId: "h3",
           attribution:
-            'Luca Fornasari, from GBIF data (<a href="https://doi.org/10.15468/dl.v2j3ye">https://doi.org/10.15468/dl.v2j3ye</a>)',
+            'Luca Fornasari, from GBIF data (<a href="https://doi.org/10.15468/dl.gjdkk6">https://doi.org/10.15468/dl.gjdkk6</a>)',
         });
       }
 
